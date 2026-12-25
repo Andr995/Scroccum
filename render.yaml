@@ -1,0 +1,33 @@
+services:
+  - type: web
+    name: vivat-parasitus
+    runtime: python
+    plan: free            # Compatibile con piano Free di Render (vedi README per cron esterno)
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python -m scroccum
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: TELEGRAM_BOT_TOKEN      # Token ottenuto da @BotFather
+        sync: false
+      - key: TELEGRAM_CHAT_IDS       # ID del gruppo Telegram (es. -1001234567890), separati da virgola
+        sync: false
+      - key: ADMIN_IDS               # Il tuo user ID Telegram per /pubblica e /aggiorna senza cooldown
+        sync: false
+      - key: CRON_SECRET             # Chiave segreta per /cron/scrape e /cron/weekly
+        generateValue: true
+      - key: GEMINI_API_KEY          # Opzionale: OCR intelligente delle locandine JPG/PNG
+        sync: false
+      - key: BOT_TIMEZONE
+        value: Europe/Rome
+      - key: SCRAPE_HOUR
+        value: "7"
+      - key: WEEKLY_WEEKDAY          # 1=lunedì ... 7=domenica
+        value: "1"
+      - key: WEEKLY_HOUR
+        value: "9"
+      - key: LOOKAHEAD_DAYS
+        value: "45"
