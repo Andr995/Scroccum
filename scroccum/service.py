@@ -15,7 +15,10 @@ from .food import CONFIRMED
 from .mascot import ensure_mascot
 from .ranking import recommendations
 from .scraper import ScrapeReport, Scraper
+from .sources import ZONE_LABEL, Zone
 from .store import Store
+from .vision import generate_weekly_sermon
+import httpx
 
 log = logging.getLogger(__name__)
 NO_PREVIEW = LinkPreviewOptions(is_disabled=True)
@@ -98,9 +101,24 @@ class ScroccoService:
         if not targets:
             log.warning("Nessuna chat configurata per lo SCROCCO DELLA SETTIMANA")
             return "nessuna chat configurata"
+        ai_verdict: str | None = None
+        if self.s.openrouter_api_key:
+            async with httpx.AsyncClient() as client:
+                if picks:
+                    top = picks[0]
+                    foods = ", ".join(ev.label for ev in top.evidence[:3]) or ", ".join(top.context[:3]) or "indizi"
+                    ai_verdict = await generate_weekly_sermon(
+                        client, self.s.openrouter_api_key, self.s.openrouter_model,
+                        top.title, ZONE_LABEL.get(Zone(top.zone), "Catania"), foods, is_dry_week=False,
+                    )
+                else:
+                    ai_verdict = await generate_weekly_sermon(
+                        client, self.s.openrouter_api_key, self.s.openrouter_model,
+                        "", "", "", is_dry_week=True,
+                    )
         await self.broadcast(
             bot,
-            messages.fmt_weekly(picks, a, b, future_picks=future),
+            messages.fmt_weekly(picks, a, b, future_picks=future, ai_verdict=ai_verdict),
             photo_caption=messages.weekly_caption(a, b),
         )
         self.store.mark_weekly(week_id)

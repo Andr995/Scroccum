@@ -19,7 +19,13 @@ services:
         sync: false
       - key: CRON_SECRET             # Chiave segreta per /cron/scrape e /cron/weekly
         generateValue: true
-      - key: GEMINI_API_KEY          # Opzionale: OCR intelligente delle locandine JPG/PNG
+      - key: OPENROUTER_API_KEY      # Opzionale: Nemotron 3.5 Lightning (predica) + Super VL (locandine)
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: nvidia/nemotron-3.5-lightning:free
+      - key: OPENROUTER_VISION_MODEL
+        value: nvidia/nemotron-3.5-super-vl:free
+      - key: GEMINI_API_KEY          # Opzionale: fallback OCR locandine JPG/PNG
         sync: false
       - key: BOT_TIMEZONE
         value: Europe/Rome

@@ -26,7 +26,7 @@ from .models import Event
 from .sources import ACTIVE_SOURCES, Source, Zone, source_for_url
 from .store import Store
 from .textutil import find_dates, find_time, fold, squash
-from .vision import read_poster
+from .vision import read_poster, read_poster_openrouter
 
 log = logging.getLogger(__name__)
 
@@ -467,7 +467,7 @@ class Scraper:
         return d
 
     async def _vision(self, f: Fetcher, images: list[str], budget: list[int]) -> str:
-        if not self.s.gemini_api_key or not images:
+        if not (self.s.openrouter_api_key or self.s.gemini_api_key) or not images:
             return ""
         vc = self.store.data["vision_cache"]
         img = images[0]
@@ -480,7 +480,13 @@ class Scraper:
         if r is None:
             return ""
         mime = r.headers.get("content-type", "image/jpeg").split(";")[0]
-        txt = await read_poster(f.client, self.s.gemini_api_key, self.s.gemini_model, r.content, mime) or ""
+        txt = ""
+        if self.s.openrouter_api_key:
+            txt = await read_poster_openrouter(
+                f.client, self.s.openrouter_api_key, self.s.openrouter_vision_model, r.content, mime
+            ) or ""
+        if not txt and self.s.gemini_api_key:
+            txt = await read_poster(f.client, self.s.gemini_api_key, self.s.gemini_model, r.content, mime) or ""
         vc[img] = txt
         return txt
 

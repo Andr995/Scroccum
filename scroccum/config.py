@@ -58,6 +58,9 @@ class Settings:
     http_concurrency: int
     gemini_api_key: str | None
     gemini_model: str
+    openrouter_api_key: str | None
+    openrouter_model: str
+    openrouter_vision_model: str
     max_vision_per_run: int
 
     @property
@@ -98,5 +101,8 @@ def load_settings(require_token: bool = True) -> Settings:
         http_concurrency=_int(os.getenv("HTTP_CONCURRENCY"), 6),
         gemini_api_key=(os.getenv("GEMINI_API_KEY") or "").strip() or None,
         gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip(),
+        openrouter_api_key=(os.getenv("OPENROUTER_API_KEY") or "").strip() or None,
+        openrouter_model=os.getenv("OPENROUTER_MODEL", "nvidia/nemotron-3.5-lightning:free").strip(),
+        openrouter_vision_model=os.getenv("OPENROUTER_VISION_MODEL", "nvidia/nemotron-3.5-super-vl:free").strip(),
         max_vision_per_run=_int(os.getenv("MAX_VISION_PER_RUN"), 12),
     )

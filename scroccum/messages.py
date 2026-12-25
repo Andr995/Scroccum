@@ -91,18 +91,27 @@ def weekly_caption(a: date, b: date) -> str:
     )
 
 
-def fmt_weekly(picks: list[Event], a: date, b: date, future_picks: list[Event] | None = None) -> list[str]:
+def fmt_weekly(
+    picks: list[Event],
+    a: date,
+    b: date,
+    future_picks: list[Event] | None = None,
+    ai_verdict: str | None = None,
+) -> list[str]:
     header = (
         f"🍽️ <b>SCROCCO DELLA SETTIMANA</b> 🍽️\n"
         f"<i>{escape(BOT_NAME)}</i>\n"
         f"📆 Settimana {fmt_day(a)} – {fmt_day(b)}"
     )
     if not picks:
-        blocks = [
-            "😔 <b>Settimana di magra tra la Cittadella e i Benedettini.</b>\n"
-            "Nessun coffee break o rinfresco degno di fede nei prossimi 7 giorni: "
-            "tocca digiuno, penitenza e schiscetta da casa."
-        ]
+        intro = (
+            f"😔 <b>Settimana di magra tra la Cittadella e i Benedettini.</b>\n{escape(ai_verdict)}"
+            if ai_verdict
+            else "😔 <b>Settimana di magra tra la Cittadella e i Benedettini.</b>\n"
+                 "Nessun coffee break o rinfresco degno di fede nei prossimi 7 giorni: "
+                 "tocca digiuno, penitenza e schiscetta da casa."
+        )
+        blocks = [intro]
         if future_picks:
             nxt = future_picks[0]
             blocks.append(
@@ -114,11 +123,15 @@ def fmt_weekly(picks: list[Event], a: date, b: date, future_picks: list[Event] |
 
     top = picks[0]
     verdict = (
-        "🔥 <b>Sosteniamo con fervore tutto il programma di questa conferenza!</b> "
-        "Il ristoro è DICHIARATO: presentarsi con faccia accademica, annuire ai relatori e colpire al momento giusto."
-        if top.food_level == CONFIRMED
-        else "🕯️ <b>Sosteniamo il programma con fede incrollabile!</b> "
-             "Il buffet non è scritto nero su bianco, ma il calibro dell'evento profuma di vassoi."
+        f"🔥 <b>{escape(ai_verdict)}</b>"
+        if ai_verdict
+        else (
+            "🔥 <b>Sosteniamo con fervore tutto il programma di questa conferenza!</b> "
+            "Il ristoro è DICHIARATO: presentarsi con faccia accademica, annuire ai relatori e colpire al momento giusto."
+            if top.food_level == CONFIRMED
+            else "🕯️ <b>Sosteniamo il programma con fede incrollabile!</b> "
+                 "Il buffet non è scritto nero su bianco, ma il calibro dell'evento profuma di vassoi."
+        )
     )
     blocks = [f"👑 <b>LO SCROCCO SUPREMO</b>\n{fmt_event(top, prefix='🥇', show_program=True)}\n\n{verdict}"]
     if len(picks) > 1:

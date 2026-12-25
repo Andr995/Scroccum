@@ -153,3 +153,6 @@ def test_weekly_message_contains_liturgy_and_program():
     assert "Programma della conferenza" in full
     assert "Coffee break" in full
     assert len(SOURCES) >= 22
+
+    ai_msgs = messages.fmt_weekly([ev], date(2026, 12, 25), date(2026, 12, 31), ai_verdict="Gloria al buffet!")
+    assert "Gloria al buffet!" in "\n".join(ai_msgs)
